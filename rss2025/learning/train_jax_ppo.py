@@ -134,6 +134,20 @@ _MAX_GRAD_NORM = flags.DEFINE_float("max_grad_norm", 1.0, "Max grad norm")
 _CLIPPING_EPSILON = flags.DEFINE_float(
     "clipping_epsilon", 0.3, "Clipping epsilon for PPO"
 )
+_CAPS_LAMBDA_T = flags.DEFINE_float(
+    "caps_lambda_t",
+    0.0,
+    "Weight of the CAPS temporal action smoothness loss"
+    " (https://arxiv.org/abs/2012.06644). Requires a brax version with CAPS.",
+)
+_CAPS_LAMBDA_S = flags.DEFINE_float(
+    "caps_lambda_s",
+    0.0,
+    "Weight of the CAPS spatial action smoothness loss. Uses Gaussian noise"
+    " with standard deviation 0.05 on array observations. Environments with"
+    " dict observations need caps_perturbation_fn in the PPO config instead."
+    " Requires a brax version with CAPS.",
+)
 _POLICY_HIDDEN_LAYER_SIZES = flags.DEFINE_list(
     "policy_hidden_layer_sizes",
     [64, 64, 64],
@@ -269,6 +283,10 @@ def main(argv):
     ppo_params.max_grad_norm = _MAX_GRAD_NORM.value
   if _CLIPPING_EPSILON.present:
     ppo_params.clipping_epsilon = _CLIPPING_EPSILON.value
+  if _CAPS_LAMBDA_T.present:
+    ppo_params.caps_lambda_t = _CAPS_LAMBDA_T.value
+  if _CAPS_LAMBDA_S.present:
+    ppo_params.caps_lambda_s = _CAPS_LAMBDA_S.value
   if _POLICY_HIDDEN_LAYER_SIZES.present:
     ppo_params.network_factory.policy_hidden_layer_sizes = list(
         map(int, _POLICY_HIDDEN_LAYER_SIZES.value)
